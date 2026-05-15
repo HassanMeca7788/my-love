@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Love 💗</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Firebase SDK (Module) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, deleteDoc, doc, getDocs } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+    /* ============================================================
+       HOW TO CONNECT FIREBASE:
+       1. Go to https://console.firebase.google.com
+       2. Click "Add project" and name it (e.g. "my-love-chat")
+       3. Go to Project Settings > General > Your apps > Web app icon (</>)
+       4. Register your app and copy the firebaseConfig values below
+       5. In Firebase Console: Build > Firestore Database > Create database
+          (Start in test mode for easy setup)
+       6. Replace all "YOUR_..." values below with your real config
+       ============================================================ */
+    const firebaseConfig = {
+      apiKey:            "YOUR_API_KEY",
+      authDomain:        "YOUR_PROJECT.firebaseapp.com",
+      projectId:         "YOUR_PROJECT_ID",
+      storageBucket:     "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId:             "YOUR_APP_ID"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db  = getFirestore(app);
+      window._db = db;
+      window._fs = { collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, deleteDoc, doc, getDocs };
+      window._firebaseReady = true;
+      console.log("✅ Firebase connected!");
+    } catch(e) {
+      window._firebaseReady = false;
+      console.warn("⚠️ Firebase not configured yet. Chat will use demo mode.");
+    }
+  </script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══ AMBIENT PETALS ═══ -->
+  <div class="petals-container" id="petalsContainer"></div>
+
+  <!-- ════════════════════════════════════════
+       LOGIN PAGE
+  ════════════════════════════════════════ -->
+  <div class="page active" id="loginPage">
+    <div class="bg-orbs">
+      <div class="orb o1"></div>
+      <div class="orb o2"></div>
+      <div class="orb o3"></div>
+    </div>
+
+    <div class="login-card glass-card">
+      <div class="login-heart">
+        <i class="fa-solid fa-heart"></i>
+      </div>
+      <h1 class="login-title">My Love</h1>
+      <p class="login-sub">مرحباً يا حبيبتي 💗</p>
+
+      <div class="input-wrap">
+        <i class="fa-solid fa-user iicon"></i>
+        <input type="text" id="usernameInput" placeholder="اسمك" autocomplete="off" />
+      </div>
+
+      <div class="input-wrap">
+        <i class="fa-solid fa-lock iicon"></i>
+        <input type="password" id="passwordInput" placeholder="كلمة السر" autocomplete="off" />
+      </div>
+
+      <button class="glow-btn" onclick="goToHome()">
+        <span>دخول</span>
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+
+      <p class="login-hint">💌 مخصص ليكِ وحدك</p>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       HOME PAGE
+  ════════════════════════════════════════ -->
+  <div class="page" id="homePage">
+    <div class="bg-orbs">
+      <div class="orb o1"></div>
+      <div class="orb o2"></div>
+      <div class="orb o3"></div>
+    </div>
+
+    <header class="home-header">
+      <div class="logo">
+        <i class="fa-solid fa-heart beat-anim"></i>
+        <span>My Love</span>
+      </div>
+      <p class="home-tagline">مساحتك الخاصة يا مريومتي ✨</p>
+    </header>
+
+    <main class="home-cards">
+      <div class="hcard glass-card" onclick="goToGallery()">
+        <div class="hcard-ring"></div>
+        <div class="hcard-icon"><i class="fa-solid fa-images"></i></div>
+        <h2>الصور</h2>
+        <p>اتفرجي على صوري  📸</p>
+        <div class="hcard-arrow"><i class="fa-solid fa-arrow-left"></i></div>
+      </div>
+
+      <div class="hcard glass-card" onclick="goToMessage()">
+        <div class="hcard-ring"></div>
+        <div class="hcard-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+        <h2>رسالة</h2>
+        <p>كلام من قلبي ليكِ 💌</p>
+        <div class="hcard-arrow"><i class="fa-solid fa-arrow-left"></i></div>
+      </div>
+
+      <div class="hcard glass-card" onclick="goToChat()">
+        <div class="hcard-ring"></div>
+        <div class="hcard-icon"><i class="fa-solid fa-comment-heart"></i></div>
+        <h2>دردشة</h2>
+        <p>حديث بيننا بس 🥀</p>
+        <div class="hcard-arrow"><i class="fa-solid fa-arrow-left"></i></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       GALLERY PAGE
+  ════════════════════════════════════════ -->
+  <div class="page" id="galleryPage">
+    <div class="bg-orbs">
+      <div class="orb o1"></div>
+      <div class="orb o2"></div>
+    </div>
+
+    <header class="sub-header glass-card">
+      <button class="back-btn" onclick="goBack('homePage')">
+        <i class="fa-solid fa-arrow-right"></i>
+        <span>رجوع</span>
+      </button>
+      <div class="sub-title">
+        <i class="fa-solid fa-images"></i>
+        <span>الصور</span>
+      </div>
+      <div style="width:80px"></div>
+    </header>
+
+    <div class="gallery-intro">
+      <p>كل صورة بتحكي قصة 💗</p>
+    </div>
+
+    <!-- ============================================================
+         HOW TO ADD MORE GALLERY IMAGES:
+         1. Copy any <div class="gitem"> block below
+         2. Change src="YOUR_IMAGE_URL" to your photo's path or URL
+            - Local file:  src="images/myphoto.jpg"
+            - Online URL:  src="https://example.com/photo.jpg"
+         3. Change data-caption="..." to your caption text
+         4. Change onclick="openLightbox(N)" — N = index starting from 0
+         5. The grid auto-adjusts. Add as many as you want!
+         ============================================================ -->
+<div class="gallery-grid" id="galleryGrid">
+</div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox()">
+    <div class="lightbox-box" onclick="event.stopPropagation()">
+<button class="lb-close" type="button" onclick="closeLightbox(event)">
+  <i class="fa-solid fa-xmark"></i>
+</button>
+      <button class="lb-prev"  onclick="lbPrev()"><i class="fa-solid fa-chevron-right"></i></button>
+      <button class="lb-next"  onclick="lbNext()"><i class="fa-solid fa-chevron-left"></i></button>
+      <img id="lbImg" src="" alt="" />
+      <p class="lb-caption" id="lbCaption"></p>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       MESSAGE PAGE
+  ════════════════════════════════════════ -->
+  <div class="page" id="messagePage">
+    <div class="bg-orbs">
+      <div class="orb o1"></div>
+      <div class="orb o3"></div>
+    </div>
+
+    <header class="sub-header glass-card">
+      <button class="back-btn" onclick="goBack('homePage')">
+        <i class="fa-solid fa-arrow-right"></i>
+        <span>رجوع</span>
+      </button>
+      <div class="sub-title">
+        <i class="fa-solid fa-envelope-open-text"></i>
+        <span>رسالة</span>
+      </div>
+      <div style="width:80px"></div>
+    </header>
+
+    <div class="msg-wrapper">
+      <div class="msg-card glass-card">
+
+        <div class="msg-deco-top">
+          <i class="fa-solid fa-heart h1"></i>
+          <i class="fa-solid fa-heart h2"></i>
+          <i class="fa-solid fa-heart h3"></i>
+        </div>
+
+        <!-- ============================================================
+             HOW TO EDIT THE ARABIC MESSAGE:
+             1. Find the <p class="letter-p"> tags below
+             2. Replace the Arabic text inside with your new text
+             3. Add <p class="letter-p fade-p"> for more paragraphs
+             4. The first paragraph types itself automatically
+             5. Others fade in with staggered delay
+             ============================================================ -->
+        <div class="letter-body">
+          <p class="letter-p" id="typedPara">
+            عملتلك الموقع ده يا مريومتي عشان تعرفي تشوفي صوري براحتك وقت ما تكوني عايزه و كده كده الصور مش هتتحفظ ع تلفونك يا حبيبتي
+          </p>
+          <p class="letter-p fade-p" style="--d:.6s">
+            و دايما هديكي رسايل هنا يا حبيبتي و ابعتلك اللي نفسي فيه و نفسي اقولهولك و انتي قافله
+          </p>
+          <p class="letter-p fade-p" style="--d:1.1s">
+            و عايز اقولك بحبك يا مريم بجد بحبك يا احلى مريومه في الدنيا
+          </p>
+          <p class="letter-p fade-p" style="--d:1.6s">
+            عارف انك بتغيري عليا يا بت و بجد انا بعشق غيرتك عليا دي و بحبها اووي
+          </p>
+          <p class="letter-p fade-p" style="--d:2.1s">
+            موت من الضحك لما قولتيلي لو بصيت لواحده تااانيه
+          </p>
+          <p class="letter-p fade-p highlight-p" style="--d:2.6s">
+            خلي بالك يا ميكا من نفسك و ع فكره انا بحبك و هفضل جنبك للابد عشان انتي بتاعتي يا مريم و هتفضلي ليا لوحدي ياقمورتي
+          </p>
+        </div>
+
+        <div class="msg-sig">
+          <div class="sig-hearts">
+            <i class="fa-solid fa-heart"></i>
+            <i class="fa-solid fa-heart"></i>
+            <i class="fa-solid fa-heart"></i>
+          </div>
+          <p>من قلبي ليكِ 💗</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       CHAT PAGE
+  ════════════════════════════════════════ -->
+  <div class="page" id="chatPage">
+    <div class="bg-orbs">
+      <div class="orb o2"></div>
+      <div class="orb o3"></div>
+    </div>
+
+    <header class="chat-header glass-card">
+      <button class="back-btn icon-only" onclick="goBack('homePage')">
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+      <div class="chat-peer">
+        <div class="chat-avatar"><i class="fa-solid fa-heart"></i></div>
+        <div>
+          <div class="chat-name">مريم 💗</div>
+          <div class="chat-online"><span class="dot"></span>متصلة</div>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="toggleSettings()">
+        <i class="fa-solid fa-ellipsis-vertical"></i>
+      </button>
+    </header>
+
+    <!-- Settings dropdown -->
+    <div class="chat-settings glass-card" id="chatSettings">
+      <p class="settings-label">حذف تلقائي بعد:</p>
+      <select id="autoDeleteSel">
+        <option value="0">بلاش حذف</option>
+        <option value="60">دقيقة</option>
+        <option value="300">٥ دقائق</option>
+        <option value="3600">ساعة</option>
+        <option value="86400">يوم</option>
+      </select>
+      <button class="delete-all-btn" onclick="clearAllMsgs()">
+        <i class="fa-solid fa-trash"></i> حذف الكل
+      </button>
+    </div>
+
+    <!-- User picker (first time) -->
+    <div class="user-picker glass-card" id="userPicker">
+      <p>مين أنت؟</p>
+      <div class="picker-btns">
+        <button class="glow-btn small" onclick="pickUser('أنا')">أنا 🧔</button>
+        <button class="glow-btn small pink" onclick="pickUser('مريم')">مريم 💗</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="empty-chat" id="emptyChat">
+        <i class="fa-solid fa-comment-heart"></i>
+        <p>ابدأ الكلام يا حبيبي 💌</p>
+      </div>
+    </div>
+
+    <div class="chat-bar glass-card" id="chatBar">
+      <button class="emoji-toggle" onclick="toggleEmoji()">
+        <i class="fa-regular fa-face-smile"></i>
+      </button>
+      <textarea id="chatInput" placeholder="اكتب رسالة..." rows="1"
+        onkeydown="handleChatKey(event)"
+        oninput="autoResize(this)"></textarea>
+      <button class="send-btn" onclick="sendMsg()">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+
+    <div class="emoji-panel glass-card" id="emojiPanel">
+      💗 💕 💖 💝 🥰 😍 😘 💋 🌹 🌸 ✨ 🔥 😂 😭 🥺 🤭 💀 😤 🫶 💌 🎀 🌙 ⭐ 🦋 🫀 😇 🤩 😏 😊 🤍
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
