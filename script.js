@@ -133,7 +133,7 @@ function buildLightboxList() {
   }));
 }
 
-function openLightbox(idx) {
+window.openLightbox = function(idx) {
 
   buildLightboxList();
 
@@ -141,11 +141,70 @@ function openLightbox(idx) {
 
   renderLightbox();
 
-  document.getElementById('lightboxOverlay')
+  document
+    .getElementById('lightboxOverlay')
     .classList.add('open');
 
   document.body.style.overflow = 'hidden';
 }
+
+window.renderLightbox = function() {
+
+  if (!lbItems.length) return;
+
+  const item = lbItems[lbIndex];
+
+  document.getElementById('lbImg').src = item.src;
+
+  document.getElementById('lbCaption').textContent =
+    item.caption;
+}
+
+window.lbNext = function() {
+
+  lbIndex++;
+
+  if (lbIndex >= lbItems.length) {
+    lbIndex = 0;
+  }
+
+  renderLightbox();
+}
+
+window.lbPrev = function() {
+
+  lbIndex--;
+
+  if (lbIndex < 0) {
+    lbIndex = lbItems.length - 1;
+  }
+
+  renderLightbox();
+}
+
+window.closeLightbox = function(e) {
+
+  if (e) {
+    e.stopPropagation();
+  }
+
+  document
+    .getElementById('lightboxOverlay')
+    .classList.remove('open');
+
+  document.body.style.overflow = '';
+}
+
+window.goToGallery = goToGallery;
+window.goToMessage = goToMessage;
+window.goToChat = goToChat;
+window.goToHome = goToHome;
+window.goBack = goBack;
+window.sendMsg = sendMsg;
+window.pickUser = pickUser;
+window.clearAllMsgs = clearAllMsgs;
+window.handleChatKey = handleChatKey;
+window.autoResize = autoResize;
 
 function renderLightbox() {
 
